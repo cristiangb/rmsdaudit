@@ -13,6 +13,9 @@ authors = [{ name = "Cristian García Bauza", email = "crgarcia@exa.unicen.edu.a
 keywords = ["docking", "redocking", "rmsd", "reproducibility", "cheminformatics"]
 dependencies = ["numpy>=1.24", "rdkit>=2022.09"]
 
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
 [project.urls]
 Source = "https://github.com/cristiangb/rmsdaudit"
 
