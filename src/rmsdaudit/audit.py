@@ -82,8 +82,12 @@ class Audit:
 def audit_pose(pose, crystal, reference: Reference, identifier="",
               threshold=SUCCESS_THRESHOLD) -> Audit:
     """Audit one pose against its crystal and return the verdict with its reasons."""
+    # A reader warning that a later finding restates in full is noise:
+    # NO_TOPOLOGY already says the same thing with more context.
+    subsumed = ("no topology template",)
     findings = [Finding("READER_WARNING", w)
-                for w in (*pose.warnings, *reference.warnings)]
+                for w in (*pose.warnings, *reference.warnings)
+                if not w.startswith(subsumed)]
 
     values = measure(pose, reference)
     result = Audit(identifier or pose.source.stem, len(pose), values,
