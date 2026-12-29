@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rmsdaudit"
+version = "0.1.0"
+description = "Audit the atom correspondence behind a redocking RMSD"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Cristian García Bauza", email = "crgarcia@exa.unicen.edu.ar" }]
+keywords = ["docking", "redocking", "rmsd", "reproducibility", "cheminformatics"]
+dependencies = ["numpy>=1.24", "rdkit>=2022.09"]
+
+[project.urls]
+Source = "https://github.com/cristiangb/rmsdaudit"
+
+[project.scripts]
+rmsdaudit = "rmsdaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
