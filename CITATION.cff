@@ -9,6 +9,7 @@ authors:
     affiliation: "PLADEMA, UNICEN / CONICET, Tandil, Argentina"
     email: "crgarcia@exa.unicen.edu.ar"
 repository-code: "https://github.com/cristiangb/rmsdaudit"
+doi: "10.5281/zenodo.25777106"
 license: MIT
 version: 0.1.0
 abstract: >-

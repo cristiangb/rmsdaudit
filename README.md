@@ -1,5 +1,9 @@
 # rmsdaudit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25777106.svg)](https://doi.org/10.5281/zenodo.25777106)
+[![tests](https://github.com/cristiangb/rmsdaudit/actions/workflows/tests.yml/badge.svg)](https://github.com/cristiangb/rmsdaudit/actions/workflows/tests.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 Audit the atom correspondence behind a redocking RMSD.
 
 A redocking RMSD is computed over pairs of atoms. Choosing the pairs is an
@@ -84,6 +88,12 @@ Validated against the 103-pose redocking set of Shi and Yuan
 reproducing the published RMSD values to a median of 0.0025 A and a maximum of
 0.0049 A. `tests/validate_benchmark.py` runs that comparison; the unit suite in
 `tests/test_rmsdaudit.py` needs no downloads.
+
+## Cite
+
+García Bauza, C. (2026). *rmsdaudit: auditing the atom correspondence behind a redocking RMSD* (version 0.1.0) [software]. doi:10.5281/zenodo.25777106
+
+`CITATION.cff` carries the machine-readable form, which GitHub and Zenodo both read.
 
 ## Origin
 
