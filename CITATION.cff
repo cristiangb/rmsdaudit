@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "rmsdaudit: auditing the atom correspondence behind a redocking RMSD"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: "García Bauza"
+    given-names: "Cristian"
+    orcid: "https://orcid.org/0000-0002-9639-4360"
+    affiliation: "PLADEMA, UNICEN / CONICET, Tandil, Argentina"
+    email: "crgarcia@exa.unicen.edu.ar"
+repository-code: "https://github.com/cristiangb/rmsdaudit"
+license: MIT
+version: 0.1.0
+abstract: >-
+  A redocking RMSD is computed over pairs of atoms, and choosing those pairs is
+  an implementation decision that published protocols rarely state. rmsdaudit
+  recomputes the RMSD of a docked pose against its crystallographic reference
+  under all four pairing regimes, by atom name or by file order and with or
+  without symmetry correction, and reports whether the choice changes the
+  verdict at a given success threshold. It does not replace a symmetry-corrected
+  RMSD calculator: it audits whether an existing pipeline's number can be
+  sustained, and returns no value rather than a plausible one obtained by a
+  different route.
+keywords:
+  - molecular docking
+  - redocking
+  - RMSD
+  - reproducibility
+  - cheminformatics
