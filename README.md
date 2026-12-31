@@ -1,6 +1,6 @@
 # rmsdaudit
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25777106.svg)](https://doi.org/10.5281/zenodo.25777106)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25845929.svg)](https://doi.org/10.5281/zenodo.25845929)
 [![tests](https://github.com/cristiangb/rmsdaudit/actions/workflows/tests.yml/badge.svg)](https://github.com/cristiangb/rmsdaudit/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
@@ -105,7 +105,7 @@ as unverified rather than measured under a subset of the conditions. `tests/vali
 
 ## Cite
 
-García Bauza, C. (2026). *rmsdaudit: auditing the atom correspondence behind a redocking RMSD* (version 0.1.1) [software]. doi:10.5281/zenodo.25777106
+García Bauza, C. (2026). *rmsdaudit: auditing the atom correspondence behind a redocking RMSD* (version 0.1.1) [software]. doi:10.5281/zenodo.25845929
 
 `CITATION.cff` carries the machine-readable form, which GitHub and Zenodo both read.
 
