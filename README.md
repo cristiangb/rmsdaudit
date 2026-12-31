@@ -6,22 +6,34 @@
 
 Audit the atom correspondence behind a redocking RMSD.
 
-A redocking RMSD is computed over pairs of atoms. Choosing the pairs is an
-implementation decision that papers almost never state, and one the number
-depends on more than on any docking parameter: on a published 103-pose benchmark
-it moves the reported success rate from 27.7% to 1.9%, on the same coordinates.
+A redocking RMSD is computed over pairs of atoms, in a coordinate frame. Both
+choices are implementation decisions that papers almost never state, and the
+number depends on them more than on any docking parameter. On 101 poses of a
+published benchmark, measured on identical coordinates, the reported success
+rate is 27.7% with the atoms paired by structure in the crystal's frame and
+2.0% with them paired by file order.
 
 `rmsdaudit` does not compute a better RMSD. Use
 [DockRMSD](https://doi.org/10.1186/s13321-019-0362-7) or
-[spyrmsd](https://doi.org/10.1186/s13321-020-00455-2) for that. What this tool
-does is tell you whether the number your pipeline already produced can be
-sustained: it recomputes the RMSD under all four pairing regimes and names the
-symptom when they disagree.
+[spyrmsd](https://doi.org/10.1186/s13321-020-00455-2) for that. It does not read
+the RMSD your pipeline reported either, and so cannot check it. What it does is
+recompute the deviation for one pose under the four pairing and symmetry
+conditions, all in the crystal's frame, and name the symptom when they disagree,
+so that you can see whether your verdict survives the decision your protocol did
+not record.
+
+It never superposes the two structures, deliberately. A fit can only lower the
+deviation, since the identity transform is in the space it searches, so it turns
+a pose in the wrong pocket into a passing one. If your pipeline calls RDKit's
+`GetBestRMS` or `AlignMol` against the crystallographic ligand, that is what it
+is doing; `CalcRMS` is the one that leaves the structures where they are.
 
 ## Install
 
+Not on PyPI. Install from the repository:
+
 ```
-pip install rmsdaudit
+pip install git+https://github.com/cristiangb/rmsdaudit
 ```
 
 From a checkout, with the test suite:
@@ -83,15 +95,17 @@ wrong place.
 
 ## Validation
 
-Validated against the 103-pose redocking set of Shi and Yuan
+Validated against the redocking benchmark of Shi and Yuan
 ([Zenodo 10.5281/zenodo.23590868](https://doi.org/10.5281/zenodo.23590868), MIT),
-reproducing the published RMSD values to a median of 0.0025 A and a maximum of
-0.0049 A. `tests/validate_benchmark.py` runs that comparison; the unit suite in
+which deposits 104 poses. For the 101 it can measure, those with a usable
+connectivity template, it reproduces the published RMSD values to a median
+difference of 0.0025 A and a maximum of 0.0049 A; the other three are reported
+as unverified rather than measured under a subset of the conditions. `tests/validate_benchmark.py` runs that comparison; the unit suite in
 `tests/test_rmsdaudit.py` needs no downloads.
 
 ## Cite
 
-García Bauza, C. (2026). *rmsdaudit: auditing the atom correspondence behind a redocking RMSD* (version 0.1.0) [software]. doi:10.5281/zenodo.25777106
+García Bauza, C. (2026). *rmsdaudit: auditing the atom correspondence behind a redocking RMSD* (version 0.1.1) [software]. doi:10.5281/zenodo.25777106
 
 `CITATION.cff` carries the machine-readable form, which GitHub and Zenodo both read.
 
