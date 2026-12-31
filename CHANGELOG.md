@@ -32,8 +32,28 @@
 
   No RMSD, success rate or verdict changes. The benchmark still reproduces the
   published values to a median of 0.0025 A and a maximum of 0.0049 A, with
-  28/101, 24/101, 3/104 and 2/104 under the four regimes and 75 trustworthy,
+  28/101, 24/101, 3/101 and 2/101 under the four regimes and 75 trustworthy,
   26 suspect and 3 unverified.
+
+### Changed
+
+- The README said the tool tells you whether the RMSD your pipeline already
+  produced can be sustained. It never receives that number and cannot check
+  it; it recomputes the deviation itself under the four crystal-frame
+  conditions. The claim is gone.
+
+- The README now states that the tool never superposes the two structures, and
+  why: a fit minimises over a space containing the identity transform, so it
+  can only lower the deviation and will accept a pose in the wrong pocket. The
+  three RDKit functions an analyst chooses between are named.
+
+- Benchmark figures in the README were quoted over the deposit's own
+  denominator, 103 poses and 1.9%. They now use the 101 the tool measures and
+  the 2.0% it reports, and the validation section explains the three
+  denominators in circulation.
+
+- The install section promised a PyPI package that does not exist. It now
+  installs from the repository.
 
 ### Added
 
