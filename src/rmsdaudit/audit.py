@@ -20,7 +20,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .correspondence import AUDITABLE_REGIME, Reference, measure
+from .correspondence import (AUDITABLE_REGIME, NoCorrespondence, Reference,
+                             is_identity, measure, pairing_permutation)
 
 TRUSTWORTHY = "TRUSTWORTHY"
 SUSPECT = "SUSPECT"
@@ -89,6 +90,12 @@ def audit_pose(pose, crystal, reference: Reference, identifier="",
                 for w in (*pose.warnings, *reference.warnings)
                 if not w.startswith(subsumed)]
 
+    if len(crystal) != len(reference.coords):
+        raise NoCorrespondence(
+            f"the crystal has {len(crystal)} heavy atoms and the reference "
+            f"built from it has {len(reference.coords)}: they are not the same "
+            f"structure")
+
     values = measure(pose, reference)
     result = Audit(identifier or pose.source.stem, len(pose), values,
                    UNVERIFIED, findings, threshold)
@@ -107,14 +114,17 @@ def audit_pose(pose, crystal, reference: Reference, identifier="",
                 "only be paired by file order, which need not be the same order"))
         return result
 
-    # Does the pose's file order match the crystal's? If it does not, any pipeline
-    # pairing atoms by list position is comparing atoms that do not correspond,
-    # even though the counts agree and nothing raises an error.
-    if list(pose.names) != list(crystal.names):
+    # Does the pose list its atoms in the reference's order? The question is
+    # about the permutation between them, not about their names: two files can
+    # name the same atom differently while listing every atom in the same
+    # position, and comparing name sequences would report a difference in order
+    # where there is none. Where the permutation is the identity, pairing by
+    # list position happens to be correct and there is nothing to report.
+    if not is_identity(pairing_permutation(pose, reference)):
         findings.append(Finding(
             "ORDER_DIFFERS",
-            "the pose's atom order is not the crystal's: a pipeline pairing atoms "
-            "by list position compares different atoms"))
+            "the pose's atom order is not the reference's: a pipeline pairing "
+            "atoms by list position compares different atoms"))
 
     if reference.has_nontrivial_symmetry:
         findings.append(Finding(

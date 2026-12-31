@@ -160,6 +160,34 @@ def _rmsd(pose_coords, ref_coords, automorphisms) -> float:
                for perm in automorphisms)
 
 
+def pairing_permutation(pose, reference: Reference) -> tuple[int, ...] | None:
+    """The permutation taking the reference's atom order to the pose's.
+
+    Entry ``i`` is the position in the pose file of the atom that corresponds to
+    atom ``i`` of the reference, so the identity permutation means the two files
+    list the same atoms in the same order. ``None`` means the correspondence
+    could not be established at all, which is also when no regime depending on
+    it can be computed.
+
+    Whether the orders agree is a question about this permutation and not about
+    atom names. Two files can name the same atom differently, ``CAG`` against
+    ``C1``, while listing every atom in the same position; comparing the name
+    sequences would report a difference in order where there is none.
+    """
+    if reference.canonical_names is None or not pose.names_are_unique:
+        return None
+    index = {name: i for i, name in enumerate(pose.names)}
+    if not all(name in index for name in reference.canonical_names):
+        return None
+    return tuple(index[name] for name in reference.canonical_names)
+
+
+def is_identity(permutation) -> bool:
+    """Whether a permutation leaves every position where it was."""
+    return permutation is not None and \
+        permutation == tuple(range(len(permutation)))
+
+
 def measure(pose, reference: Reference) -> dict[str, float | None]:
     """The pose's RMSD against the reference under each regime.
 
@@ -182,16 +210,13 @@ def measure(pose, reference: Reference) -> dict[str, float | None]:
         "order": _rmsd(by_order, ref_coords, identity),
     }
 
-    pose_names = set(pose.names)
-    if (reference.canonical_names and pose.names_are_unique
-            and all(name in pose_names for name in reference.canonical_names)):
-        index = {name: i for i, name in enumerate(pose.names)}
-        by_name = np.array([pose.coords[index[name]]
-                            for name in reference.canonical_names])
-        values["name+symmetry"] = _rmsd(by_name, ref_coords, automorphisms)
-        values["name"] = _rmsd(by_name, ref_coords, identity)
-    else:
+    permutation = pairing_permutation(pose, reference)
+    if permutation is None:
         values["name+symmetry"] = None
         values["name"] = None
+    else:
+        by_name = pose.coords[list(permutation)]
+        values["name+symmetry"] = _rmsd(by_name, ref_coords, automorphisms)
+        values["name"] = _rmsd(by_name, ref_coords, identity)
 
     return values

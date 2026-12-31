@@ -15,7 +15,8 @@ import pytest
 from rmsdaudit import (SUSPECT, TRUSTWORTHY, UNVERIFIED, audit_pose,
                        build_reference, element_from_ad_type, read_pdb,
                        read_pdbqt)
-from rmsdaudit.correspondence import AUDITABLE_REGIME, NoCorrespondence
+from rmsdaudit.correspondence import (AUDITABLE_REGIME, NoCorrespondence,
+                                      is_identity, pairing_permutation)
 
 
 # --- the AutoDock type table -------------------------------------------------
@@ -71,6 +72,54 @@ def test_symmetry_is_what_separates_the_two_name_regimes(symmetric_case):
     reference = build_reference(crystal, symmetric_case["template"])
     assert reference.has_nontrivial_symmetry
     assert len(reference.automorphisms) > 1
+
+
+def test_order_differs_tracks_the_permutation_not_the_atom_names(tmp_path):
+    """Same atoms in the same order under different names: no ORDER_DIFFERS.
+
+    Catches the defect where the finding compared the two files' name sequences.
+    A deposited crystal and a pose built from a template routinely disagree on
+    naming while listing every atom in the same position, and reporting that as
+    a difference in order is a false positive: pairing by list position is
+    correct for such a pair.
+    """
+    from conftest import build_case
+    c = build_case(tmp_path, "CC(=O)Nc1ccc(O)cc1", permute=False,
+                   rename_crystal=True)
+    pose, crystal = read_pdbqt(c["pose"]), read_pdb(c["crystal"])
+    reference = build_reference(crystal, c["template"])
+
+    assert list(pose.names) != list(crystal.names), \
+        "the fixture must give the two files different names"
+    assert is_identity(pairing_permutation(pose, reference)), \
+        "the fixture must leave the atoms in the same order"
+
+    result = audit_pose(pose, crystal, reference)
+    assert "ORDER_DIFFERS" not in {f.code for f in result.findings}
+    assert result.values["order"] == pytest.approx(
+        result.values[AUDITABLE_REGIME], abs=1e-9), \
+        "with the identity permutation both pairings must give one number"
+
+
+def test_order_differs_fires_when_the_pose_is_reordered(tmp_path):
+    """The other side of the same check: a genuinely reordered pose is flagged."""
+    from conftest import build_case
+    c = build_case(tmp_path, "CC(=O)Nc1ccc(O)cc1", permute=True,
+                   rename_crystal=True)
+    pose, crystal = read_pdbqt(c["pose"]), read_pdb(c["crystal"])
+    reference = build_reference(crystal, c["template"])
+
+    assert not is_identity(pairing_permutation(pose, reference))
+    result = audit_pose(pose, crystal, reference)
+    assert "ORDER_DIFFERS" in {f.code for f in result.findings}
+
+
+def test_no_order_finding_when_the_correspondence_is_unknown(case):
+    """Without a template the order cannot be decided, so nothing is claimed."""
+    pose, crystal = read_pdbqt(case["pose"]), read_pdb(case["crystal"])
+    result = audit_pose(pose, crystal, build_reference(crystal, None))
+    assert result.verdict == UNVERIFIED
+    assert "ORDER_DIFFERS" not in {f.code for f in result.findings}
 
 
 # --- failing closed ----------------------------------------------------------

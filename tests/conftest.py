@@ -26,12 +26,16 @@ def _pdbqt_line(serial, name, ad_type, xyz, resname="LIG"):
             f"{x:8.3f}{y:8.3f}{z:8.3f}  1.00  0.00     0.000 {ad_type:<2}")
 
 
-def build_case(tmp_path, smiles, *, permute=True, displace=0.0, seed=0):
+def build_case(tmp_path, smiles, *, permute=True, displace=0.0, seed=0,
+               rename_crystal=False):
     """Write template.sdf, crystal.pdb and pose.pdbqt for one ligand.
 
     `permute` shuffles the pose's file order while keeping each atom's name and
     coordinates, which is the defect the tool exists to detect. `displace`
     shifts the whole pose, so the RMSD is known in advance and equals it.
+    `rename_crystal` writes the crystal under a different naming convention
+    while leaving its order, elements and coordinates untouched, which is what
+    a deposited structure often looks like beside a pose built from a template.
     """
     from rdkit import Chem
     from rdkit.Chem import AllChem
@@ -51,9 +55,13 @@ def build_case(tmp_path, smiles, *, permute=True, displace=0.0, seed=0):
               (float(line[30:38]), float(line[38:46]), float(line[46:54])))
              for line in pdb_block if line.startswith(("ATOM", "HETATM"))]
 
+    crystal_atoms = atoms
+    if rename_crystal:
+        crystal_atoms = [(f"X{i}", e, c) for i, (_, e, c) in enumerate(atoms, 1)]
     crystal = tmp_path / "crystal.pdb"
     crystal.write_text("\n".join(
-        _pdb_line(i, n, e, c) for i, (n, e, c) in enumerate(atoms, 1)) + "\nEND\n",
+        _pdb_line(i, n, e, c)
+        for i, (n, e, c) in enumerate(crystal_atoms, 1)) + "\nEND\n",
         encoding="utf-8")
 
     pose_atoms = list(atoms)
